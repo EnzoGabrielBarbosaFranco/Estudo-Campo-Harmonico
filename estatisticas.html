@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Estatísticas e Análise</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; display: flex; justify-content: center; padding: 20px; }
+.container { background: white; max-width: 900px; width: 100%; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+.ai-coach { background: #e3f2fd; border-left: 5px solid #2196f3; padding: 20px; text-align: left; border-radius: 8px; margin-bottom: 30px; line-height: 1.6;}
+.graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+@media (max-width: 768px) { .graficos { grid-template-columns: 1fr; } }
+.btn-voltar { padding: 12px 25px; font-weight: bold; cursor: pointer; background: #333; color: white; border: none; border-radius: 6px; text-decoration: none; display: inline-block; margin-top: 20px; }
+canvas { background: #fafafa; border-radius: 8px; padding: 10px; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 Seu Desempenho</h1>
+
+    <div class="ai-coach" id="ai-insight">
+        <strong>🤖 Coach Virtual:</strong> Analisando seus dados de treino...
+    </div>
+
+    <div class="graficos">
+        <div>
+            <h3>Média de Erros por Tom</h3>
+            <canvas id="graficoErros"></canvas>
+        </div>
+        <div>
+            <h3>Média de Tempo (Segundos) por Tom</h3>
+            <canvas id="graficoTempo"></canvas>
+        </div>
+    </div>
+
+    <button class="btn-voltar" onclick="limparDados()">🗑️ Resetar Estatísticas</button>
+    <a href="desafio.html" class="btn-voltar" style="background: #ff4757; margin-left: 5px; margin-right: 5px;">🔥 MODO DESAFIO</a>
+    <a href="campo-harmonico.html" class="btn-voltar" style="background: #3742fa;">Voltar ao Início</a>
+</div>
+
+<script>
+window.onload = function() {
+    gerarRelatorio();
+};
+
+function gerarRelatorio() {
+    const dadosSalvos = localStorage.getItem("harmoniaStats");
+    const aiInsight = document.getElementById("ai-insight");
+
+    if (!dadosSalvos) {
+        aiInsight.innerHTML = "<strong>🤖 Coach Virtual:</strong> Você ainda não completou nenhum desafio! Vá jogar para eu poder gerar seu relatório.";
+        return;
+    }
+
+    const stats = JSON.parse(dadosSalvos);
+    const tonsOdem = ["C", "D", "E", "F", "G", "A", "B"];
+    
+    let labels = [];
+    let mediaErros = [];
+    let mediaTempo = [];
+
+    let piorTomTempo = { tom: '', tempo: 0 };
+    let piorTomErros = { tom: '', erros: 0 };
+    let melhorTom = { tom: '', erros: Infinity };
+
+    // Processa os dados de cada tom
+    tonsOdem.forEach(tom => {
+        if (stats[tom]) {
+            let jogadas = stats[tom].vezesJogado;
+            let mErros = (stats[tom].errosTotais / jogadas).toFixed(1);
+            let mTempo = (stats[tom].tempoTotal / jogadas).toFixed(1);
+
+            labels.push(tom);
+            mediaErros.push(mErros);
+            mediaTempo.push(mTempo);
+
+            // Descobrindo os piores e melhores
+            if (parseFloat(mTempo) > piorTomTempo.tempo) piorTomTempo = { tom, tempo: parseFloat(mTempo) };
+            if (parseFloat(mErros) > piorTomErros.erros) piorTomErros = { tom, erros: parseFloat(mErros) };
+            if (parseFloat(mErros) < melhorTom.erros) melhorTom = { tom, erros: parseFloat(mErros) };
+        }
+    });
+
+    // Gerando o texto "Inteligente"
+    let analise = `<strong>🤖 Coach Virtual:</strong> Olá! Analisei seu histórico de desafios.<br><br>`;
+    analise += `💡 Pelo que vejo, você é muito bom no tom de <strong>${melhorTom.tom}</strong> (menor índice de erros).<br>`;
+    
+    if (piorTomErros.erros > 0) {
+        analise += `⚠️ Cuidado com o tom de <strong>${piorTomErros.tom}</strong>! É onde você mais se confunde, com uma média de ${piorTomErros.erros} erros.<br>`;
+    }
+    
+    analise += `⏱️ Você leva mais tempo pensando no tom de <strong>${piorTomTempo.tom}</strong> (média de ${piorTomTempo.tempo}s). Recomendo treinar essa escala lentamente no instrumento!`;
+    
+    aiInsight.innerHTML = analise;
+
+    // Desenhando os Gráficos
+    new Chart(document.getElementById('graficoErros'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{ label: 'Média de Erros', data: mediaErros, backgroundColor: '#ff4757' }]
+        }
+    });
+
+    new Chart(document.getElementById('graficoTempo'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{ label: 'Tempo (segundos)', data: mediaTempo, borderColor: '#3742fa', fill: false }]
+        },
+        options: { scales: { y: { beginAtZero: true } } }
+    });
+}
+
+function limparDados() {
+    if(confirm("Tem certeza que deseja apagar todo o seu histórico de progresso?")) {
+        localStorage.removeItem("harmoniaStats");
+        location.reload();
+    }
+}
+</script>
+
+</body>
+</html>

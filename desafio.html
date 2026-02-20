@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Desafio - Campo Harmônico Maior</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #2f3542;
+    color: #333;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 900px;
+    width: 100%;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+h1 { margin-bottom: 10px; }
+
+/* TELAS */
+#tela-dificuldade { display: block; }
+#tela-jogo { display: none; }
+
+/* BOTÕES DE DIFICULDADE */
+.btn-dif {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+}
+.btn-facil { background: #2ed573; }
+.btn-medio { background: #ffa502; }
+.btn-dificil { background: #ff4757; }
+
+/* CRONÔMETRO */
+.timer-display {
+    font-size: 32px;
+    font-weight: bold;
+    color: #ff4757;
+    margin: 15px 0;
+    padding: 10px;
+    border: 3px solid #ff4757;
+    border-radius: 8px;
+    display: inline-block;
+}
+
+.regra { background: #fff3cd; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-weight: bold; }
+.cromatica { background: #e9ecef; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+
+.graus-label { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-bottom: 5px; text-align: center; font-weight: bold; }
+.graus-label span { font-size: 13px; }
+.graus { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; margin-bottom: 15px; }
+
+input {
+    width: 100%; min-width: 0; padding: 10px; text-align: center;
+    border-radius: 6px; border: 2px solid #ccc; font-weight: bold; font-size: 16px;
+}
+
+/* Focando no input sem dar spoiler se tá certo ou errado */
+input:focus {
+    outline: none;
+    border-color: #3742fa;
+    box-shadow: 0 0 5px rgba(55, 66, 250, 0.5);
+}
+
+.legenda { margin-top: 15px; font-size: 14px; text-align: left; }
+.status { margin-top: 10px; font-weight: bold; height: 20px; font-size: 18px; }
+
+/* NOVOS BOTÕES DO JOGO */
+.botoes-acao {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.btn-verificar {
+    padding: 12px 25px; font-weight: bold; font-size: 16px; cursor: pointer;
+    background: #3742fa; color: white; border: none; border-radius: 6px;
+}
+
+.btn-voltar {
+    padding: 12px 25px; font-weight: bold; cursor: pointer;
+    background: #ccc; border: none; border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="tela-dificuldade">
+        <h1>🔥 Modo Desafio</h1>
+        <p>Escolha o nível do seu desafio. O tempo é contado para <strong>cada tom</strong>.</p>
+        <button class="btn-dif btn-facil" onclick="iniciarDesafio('facil')">FÁCIL (45s) - Com Dicas</button>
+        <button class="btn-dif btn-medio" onclick="iniciarDesafio('medio')">MÉDIO (30s) - Dicas somem após o E</button>
+        <button class="btn-dif btn-dificil" onclick="iniciarDesafio('dificil')">DIFÍCIL (20s) - Sem Dicas</button>
+        
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <a href="campo-harmonico.html" style="text-decoration: none; flex: 1;">
+                <button class="btn-voltar" style="width: 100%; margin-top: 0;">Treino Livre</button>
+            </a>
+            <a href="estatisticas.html" style="text-decoration: none; flex: 1;">
+                <button class="btn-voltar" style="width: 100%; margin-top: 0; background: #3742fa; color: white;">📊 Estatísticas</button>
+            </a>
+        </div>
+    </div>
+
+    <div id="tela-jogo">
+        <h1>Desafio Ativo</h1>
+        <div class="timer-display" id="tempo-display">00:00</div>
+        
+        <h2 id="tomAtual">Tom: C</h2>
+
+        <div class="regra">Fórmula da Escala Maior: T – T – ST – T – T – T – ST</div>
+
+        <div class="cromatica" id="bloco-cromatica">
+            Escala Cromática:<br><br>
+            <strong>C – C# – D – D# – E – F – F# – G – G# – A – A# – B</strong>
+        </div>
+
+        <div class="graus-label">
+            <span>I (M)</span><span>II (m)</span><span>III (m)</span><span>IV (M)</span>
+            <span>V (M)</span><span>VI (m)</span><span>VII (dim°)</span><span>VIII</span>
+        </div>
+
+        <div class="graus">
+            <input><input><input><input><input><input><input><input>
+        </div>
+
+        <div class="legenda" id="bloco-legenda">
+            <strong>Legenda:</strong><br><br>
+            <strong>II, III e VI</strong> → menores (m)<br><br>
+            <strong>VII</strong> → diminuto (dim°)<br><br>
+            Sempre use sustenidos (#) quando necessário.
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="botoes-acao">
+            <button class="btn-verificar" onclick="verificarRespostas()">Verificar Respostas</button>
+            <button class="btn-voltar" onclick="encerrarDesafio()">Abandonar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const campos = {
+    C: ["C", "D", "E", "F", "G", "A", "B", "C"],
+    D: ["D", "E", "F#", "G", "A", "B", "C#", "D"],
+    E: ["E", "F#", "G#", "A", "B", "C#", "D#", "E"],
+    F: ["F", "G", "A", "A#", "C", "D", "E", "F"],
+    G: ["G", "A", "B", "C", "D", "E", "F#", "G"],
+    A: ["A", "B", "C#", "D", "E", "F#", "G#", "A"],
+    B: ["B", "C#", "D#", "E", "F#", "G#", "A#", "B"]
+};
+
+const tons = Object.keys(campos);
+const inputs = document.querySelectorAll("input");
+const status = document.getElementById("status");
+const displayTempo = document.getElementById("tempo-display");
+
+const blocoCromatica = document.getElementById("bloco-cromatica");
+const blocoLegenda = document.getElementById("bloco-legenda");
+
+let indiceAtual = 0;
+let dificuldadeAtual = '';
+let tempoRestante = 0;
+let cronometroInterval;
+let desafioPausado = false;
+
+// Variáveis para as Estatísticas
+let errosNesteTom = 0;
+let tempoInicioTom = 0;
+
+function iniciarDesafio(nivel) {
+    dificuldadeAtual = nivel;
+    indiceAtual = 0;
+    
+    document.getElementById("tela-dificuldade").style.display = "none";
+    document.getElementById("tela-jogo").style.display = "block";
+    
+    prepararTom();
+}
+
+function prepararTom() {
+    desafioPausado = false;
+    const tom = tons[indiceAtual];
+    document.getElementById("tomAtual").innerText = "Tom: " + tom;
+    status.innerText = "";
+    status.style.color = "#333";
+    
+    // Zera contadores do tom atual
+    errosNesteTom = 0;
+    tempoInicioTom = Date.now();
+
+    inputs.forEach(input => {
+        input.value = "";
+        input.disabled = false;
+    });
+
+    if (dificuldadeAtual === 'facil') tempoRestante = 45;
+    if (dificuldadeAtual === 'medio') tempoRestante = 30;
+    if (dificuldadeAtual === 'dificil') tempoRestante = 20;
+
+    if (dificuldadeAtual === 'dificil') {
+        blocoCromatica.style.display = "none";
+        blocoLegenda.style.display = "none";
+    } else if (dificuldadeAtual === 'medio') {
+        if (indiceAtual > 2) {
+            blocoCromatica.style.display = "none";
+            blocoLegenda.style.display = "none";
+        } else {
+            blocoCromatica.style.display = "block";
+            blocoLegenda.style.display = "block";
+        }
+    } else {
+        blocoCromatica.style.display = "block";
+        blocoLegenda.style.display = "block";
+    }
+
+    atualizarDisplayTempo();
+    clearInterval(cronometroInterval);
+    cronometroInterval = setInterval(rodarCronometro, 1000);
+    
+    inputs[0].focus();
+}
+
+function rodarCronometro() {
+    if (desafioPausado) return;
+    
+    tempoRestante--;
+    atualizarDisplayTempo();
+
+    if (tempoRestante <= 0) {
+        clearInterval(cronometroInterval);
+        gameOver();
+    }
+}
+
+function atualizarDisplayTempo() {
+    displayTempo.innerText = tempoRestante + "s";
+    if (tempoRestante <= 5) {
+        displayTempo.style.color = "red";
+    } else {
+        displayTempo.style.color = "#ff4757";
+    }
+}
+
+function verificarRespostas() {
+    if (desafioPausado) return;
+
+    const tom = tons[indiceAtual];
+    const respostas = campos[tom];
+    let errosNaTentativa = 0;
+
+    inputs.forEach((input, i) => {
+        const valorUsuario = input.value.trim().toLowerCase();
+        const valorCorreto = respostas[i].toLowerCase();
+        if (valorUsuario !== valorCorreto) {
+            errosNaTentativa++;
+        }
+    });
+
+    if (errosNaTentativa > 0) {
+        errosNesteTom += errosNaTentativa; // Acumula os erros
+        alert(`Ops! Você tem ${errosNaTentativa} erro(s). Corrija e verifique novamente!`);
+    } else {
+        desafioPausado = true;
+        clearInterval(cronometroInterval);
+        inputs.forEach(i => i.disabled = true);
+        
+        // Calcula o tempo que levou (em segundos) e salva
+        const tempoGasto = Math.floor((Date.now() - tempoInicioTom) / 1000);
+        salvarEstatisticas(tom, tempoGasto, errosNesteTom);
+        
+        status.innerText = "✅ Correto! Prepare-se...";
+        status.style.color = "green";
+        
+        setTimeout(proximoTom, 1500);
+    }
+}
+
+function salvarEstatisticas(tom, tempoGasto, erros) {
+    let stats = JSON.parse(localStorage.getItem("harmoniaStats")) || {};
+    
+    if (!stats[tom]) {
+        stats[tom] = { tempoTotal: 0, errosTotais: 0, vezesJogado: 0 };
+    }
+    
+    stats[tom].tempoTotal += tempoGasto;
+    stats[tom].errosTotais += erros;
+    stats[tom].vezesJogado += 1;
+    
+    localStorage.setItem("harmoniaStats", JSON.stringify(stats));
+}
+
+function proximoTom() {
+    indiceAtual++;
+
+    if (indiceAtual >= tons.length) {
+        alert("🏆 PARABÉNS! Você completou o Desafio " + dificuldadeAtual.toUpperCase() + "!");
+        encerrarDesafio();
+        return;
+    }
+    
+    prepararTom();
+}
+
+function gameOver() {
+    desafioPausado = true;
+    inputs.forEach(i => i.disabled = true);
+    status.innerText = "❌ O tempo acabou! Fim de jogo.";
+    status.style.color = "red";
+    
+    setTimeout(() => {
+        alert("Fim de Jogo! O tempo esgotou. Tente novamente.");
+        encerrarDesafio();
+    }, 1500);
+}
+
+function encerrarDesafio() {
+    clearInterval(cronometroInterval);
+    document.getElementById("tela-jogo").style.display = "none";
+    document.getElementById("tela-dificuldade").style.display = "block";
+}
+</script>
+
+</body>
+</html>
